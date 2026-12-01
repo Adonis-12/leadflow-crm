@@ -5,7 +5,7 @@ import {
   refreshUser,
   logoutUser,
 } from './auth.service.js';
-
+import emailQueue from '../../queue/email.queue.js';
 const COOKIE_NAME = 'lf_refresh';
 
 const cookieOptions = () => ({
@@ -26,6 +26,15 @@ const setRefreshCookie = (res, token) => {
       1000,
   });
 };
+const setAccessCookie = (res, token) => {
+  res.cookie('lf_access',token) ,{
+    ...cookieOptions(),
+    maxAge: 
+    Number(process.env.ACCESS_TOKEN_EXPIRES_IN || 15) *
+    60*
+    1000
+  }
+}
 
 const clearRefreshCookie = (res) => {
   res.clearCookie(COOKIE_NAME, cookieOptions());
@@ -33,7 +42,7 @@ const clearRefreshCookie = (res) => {
 
 const sendAuthResult = (res, result, statusCode = 200) => {
   setRefreshCookie(res, result.refreshToken);
-
+  setAccessCookie(res, result.accessToken);
   const { refreshToken, ...publicResult } = result;
 
   return res.status(statusCode).json({
@@ -46,7 +55,15 @@ const sendAuthResult = (res, result, statusCode = 200) => {
 export const register = async (req, res, next) => {
   try {
     const result = await registerUser(req.body);
-
+    try{
+      await emailQueue.add("welcome-email", {
+        to: result.user.email,
+        name: result.user.name,
+      }); 
+      console.log(`Welcome email job added to the queue for ${result.user.email}`);
+    }catch(err){
+      console.error("Failed to add welcome email job to the queue:", err);
+    }
     return sendAuthResult(res, result, 201);
   } catch (error) {
     next(error);

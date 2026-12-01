@@ -7,34 +7,35 @@ import {
   updateLeadSchema,
   listLeadsSchema,
 } from './lead.validation.js';
+import validate from '../../middleware/validateSchema.js';
 
 const router = Router();
 
 router.use(authenticate);
 
 
-const validate = (schema, source = 'body') => (req, res, next) => {
-  const result = schema.safeParse(req[source]);
+// const validate = (schema, source = 'body') => (req, res, next) => {
+//   const result = schema.safeParse(req[source]);
 
-  if (!result.success) {
-    return res.status(400).json({
-      success: false,
-      message: 'Validation failed',
-      errors: result.error.issues.map((issue) => ({
-        field: issue.path.join('.'),
-        message: issue.message,
-      })),
-    });
-  }
+//   if (!result.success) {
+//     return res.status(400).json({
+//       success: false,
+//       message: 'Validation failed',
+//       errors: result.error.issues.map((issue) => ({
+//         field: issue.path.join('.'),
+//         message: issue.message,
+//       })),
+//     });
+//   }
 
-  if (source === 'query') {
-    res.locals.validatedQuery = result.data;
-  } else {
-    req[source] = result.data;
-  }
+//   if (source === 'query') {
+//     res.locals.validatedQuery = result.data;
+//   } else {
+//     req[source] = result.data;
+//   }
 
-  next();
-};
+//   next();
+// };
 
 
 router.post('/', validate(createLeadSchema), controller.create);
