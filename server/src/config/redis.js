@@ -6,3 +6,8 @@ export const redisConnection = new IORedis(
     maxRetriesPerRequest: null,
   }
 );
+
+export const redisRateLimiter = new IORedis(
+  process.env.REDIS_URL || "redis://localhost:6379"
+  )
+

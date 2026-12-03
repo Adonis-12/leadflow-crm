@@ -8,6 +8,7 @@ import analyticsRoutes from './modules/analytics/analytics.routes.js';
 import activityRoutes from './modules/activities/activity.routes.js';
 import userRoutes from './modules/users/user.routes.js';
 import cookieParser from 'cookie-parser';
+import rateLimit from './middleware/rateLimit.js';
 const app = express();
 
 app.use(

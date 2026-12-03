@@ -13,6 +13,7 @@ import {
 } from './auth.validation.js';
 import validate from '../../middleware/validateSchema.js';
 import { authenticate } from '../../middleware/authenticate.js';
+import rateLimit from '../../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -35,7 +36,7 @@ const router = Router();
 // };
 
 router.post('/register', validate(registerSchema), register);
-router.post('/login', validate(loginSchema), login);
+router.post('/login',rateLimit(5), validate(loginSchema), login);
 router.post('/refresh', refresh);
 router.post('/logout', logout);
 router.get('/me', authenticate, getMe);
