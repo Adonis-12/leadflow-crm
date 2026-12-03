@@ -1,18 +1,17 @@
-
 import {
   registerUser,
   loginUser,
   refreshUser,
   logoutUser,
-} from './auth.service.js';
-import emailQueue from '../../queue/email.queue.js';
-const COOKIE_NAME = 'lf_refresh';
+} from "./auth.service.js";
+import emailQueue from "../../queue/email.queue.js";
+const COOKIE_NAME = "lf_refresh";
 
 const cookieOptions = () => ({
   httpOnly: true,
-  secure: process.env.COOKIE_SECURE === 'true',
-  sameSite: process.env.COOKIE_SAME_SITE || 'lax',
-  path: '/api/auth',
+  secure: process.env.COOKIE_SECURE === "true",
+  sameSite: process.env.COOKIE_SAME_SITE || "lax",
+  path: "/api/auth",
 });
 
 const setRefreshCookie = (res, token) => {
@@ -27,14 +26,12 @@ const setRefreshCookie = (res, token) => {
   });
 };
 const setAccessCookie = (res, token) => {
-  res.cookie('lf_access',token) ,{
-    ...cookieOptions(),
-    maxAge: 
-    Number(process.env.ACCESS_TOKEN_EXPIRES_IN || 15) *
-    60*
-    1000
-  }
-}
+  (res.cookie("lf_access", token),
+    {
+      ...cookieOptions(),
+      maxAge: Number(process.env.ACCESS_TOKEN_EXPIRES_IN || 15) * 60 * 1000,
+    });
+};
 
 const clearRefreshCookie = (res) => {
   res.clearCookie(COOKIE_NAME, cookieOptions());
@@ -55,13 +52,19 @@ const sendAuthResult = (res, result, statusCode = 200) => {
 export const register = async (req, res, next) => {
   try {
     const result = await registerUser(req.body);
-    try{
-      await emailQueue.add("welcome-email", {
-        to: result.user.email,
-        name: result.user.name,
-      }); 
-      console.log(`Welcome email job added to the queue for ${result.user.email}`);
-    }catch(err){
+    try {
+      await emailQueue.add(
+        "welcome-email",
+        {
+          to: result.user.email,
+          name: result.user.name,
+        }
+      );
+
+      console.log(
+        `Welcome email job added to the queue for ${result.user.email}`,
+      );
+    } catch (err) {
       console.error("Failed to add welcome email job to the queue:", err);
     }
     return sendAuthResult(res, result, 201);
@@ -90,7 +93,7 @@ export const refresh = async (req, res, next) => {
 
     return res.status(401).json({
       success: false,
-      message: 'No refresh session',
+      message: "No refresh session",
     });
   }
 
@@ -103,7 +106,7 @@ export const refresh = async (req, res, next) => {
     if (error.statusCode === 401) {
       return res.status(401).json({
         success: false,
-        message: 'Refresh session expired. Please sign in again.',
+        message: "Refresh session expired. Please sign in again.",
       });
     }
 
@@ -121,7 +124,7 @@ export const logout = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      message: 'Logged out successfully',
+      message: "Logged out successfully",
     });
   } catch (error) {
     next(error);

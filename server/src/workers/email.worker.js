@@ -8,8 +8,13 @@ export const emailWorker = new Worker(
   async (job) => {
     switch (job.name) {
       case "welcome-email": {
-        await sendWelcomeEmail(job.data);
-        break;
+        try{
+          await sendWelcomeEmail(job.data);
+          break;
+        }catch(err){
+          console.error(err);
+          throw Error
+        }
       }
 
       default:
