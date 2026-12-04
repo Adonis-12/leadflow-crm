@@ -40,22 +40,22 @@ describe("POST /api/auth/register", () => {
       },
     });
   });
+  it("should return 409 error if email is already registered", async () => {
+    const response = await request(app).post("/api/auth/register").send({
+      name: "test user",
+      email,
+      password: "testpassword",
+      });
+      expect(response.status).toBe(409);
+      expect(response.body).toMatchObject({
+        success: false,
+      });
+      expect(response.body).toMatchObject({
+        message: "Email is already registered",
+      });
+    });
 });
 
-it("should return 409 error if email is already registered", async () => {
-  const response = await request(app).post("/api/auth/register").send({
-    name: "User1",
-    email: "user1@gmail.com",
-    password: "helloWorld",
-    });
-    expect(response.status).toBe(409);
-    expect(response.body).toMatchObject({
-      success: false,
-    });
-    expect(response.body).toMatchObject({
-      message: "Email is already registered",
-    });
-  });
 
 
 
