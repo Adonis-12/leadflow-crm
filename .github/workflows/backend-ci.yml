@@ -5,7 +5,7 @@ on:
         branches: [main]
         paths : 
             - 'server/**'
-            - 'gitbhub/workflows/backend-ci.yml'
+            - 'github/workflows/backend-ci.yml'
 
 jobs : 
     test : 
