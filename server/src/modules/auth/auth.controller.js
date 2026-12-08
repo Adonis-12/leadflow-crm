@@ -58,6 +58,8 @@ export const register = async (req, res, next) => {
         {
           to: result.user.email,
           name: result.user.name,
+        },{
+          jobId: `welcome-email-${result.user.id}`,
         }
       );
 
